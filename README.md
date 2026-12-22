@@ -4,7 +4,7 @@
 
 给定多视角热红外图像、相机位姿和初始点云，模型学习每个三维高斯内部的局部热状态，在新视角合成热红外图像。训练使用图像监督，学习到的有效温度与发射率用于渲染，实验不需要逐像素实测温度标签。
 
-从本目录的 [train.py](train.py) 开始。它会选择训练脚本、读取场景参数、导出留出视角并调用评测程序。原始训练记录归档在 [PhysGain_feature](PhysGain_feature/)，投稿文件在 [VC投稿](VC投稿/)。两者都是独立的实际目录。新入口使用项目内的数据、源码和本地 CUDA 扩展，训练输出统一写入 `runs/`。
+从本目录的 [train.py](train.py) 开始。它会选择训练脚本、读取场景参数、导出留出视角并调用评测程序。两者都是独立的实际目录。新入口使用项目内的数据、源码和本地 CUDA 扩展，训练输出统一写入 `runs/`。
 
 ## 1. 本机快速开始
 
@@ -153,21 +153,4 @@ Base 由基础 3DGS 与 Thermal3D-GS 的大气透射场 ATF 组成。完整模�
 | `paper_rgb_results.json`、`paper_rgb_per_view.json` | 论文协议下的结果副本 |
 
 每 1,000 步轮换保存完整断点。续训使用相同的场景、方法、数据路径和 `--run`，并加上 `--resume`。恢复前校验断点文件摘要，恢复时核对参数、源码和模型状态。评测使用最终保存的三通道 PNG，按 [0,1] 范围计算 PSNR、SSIM 和 VGG LPIPS v0.1，保持原尺寸。若训练已完成渲染但评测中断，可用 `--resume` 继续评测。
-
-## 6. 文件索引与历史记录
-
-| 用途 | 位置 |
-|---|---|
-| 主论文与补充参数 | [vc_main.tex](VC投稿/thermState-GS_VC/ThermState-GS_Submission/vc_main.tex) · [ESM_1.tex](VC投稿/thermState-GS_VC/ESM_1.tex) |
-| 完整方法训练 | [室内入口](src/full/d/train_indoor.py) · [室外与 UAV 入口](src/full/d/train_fusedcorr.py) |
-| IGTF | [网格与插值](src/full/d/texture_math.py) · [状态与增密继承](src/full/d/spatial_model.py) · [渲染接口](src/full/d/texture_renderer.py) |
-| TRR | [波段辐射](src/full/shared/band_radiometry.py) · [查找表](src/full/shared/physgain_core.py) · [热响应](src/full/shared/full_ab_model.py) |
-| 逐像素 CUDA 实现 | [前向](src/full/texture_cuda/cuda_rasterizer/forward.cu) · [反向](src/full/texture_cuda/cuda_rasterizer/backward.cu) |
-| SGOR | [单调响应](src/full/d/response.py) · [结构残差](src/full/d/structural_response.py) |
-| 测试与评测 | [导出及断点](src/full/d/batch_support.py) · [评测入口](src/full/d/evaluate_run.py) · [指标实现](src/full/evaluator/metrics_efficiency.py) |
-| 原实验与源码对应关系 | [配置来源](configs/sources.json) · [全部历史实验](PhysGain_feature/output/) |
-| 主实验及机制可视化 | [完整模型](PhysGain_feature/output/base_trr_sgor_igtf/) · [机制图导出](PhysGain_feature/output/base_trr_sgor_igtf/mechanism_visualization_v1/) |
-| 机制与独立种子实验 | [TRR](PhysGain_feature/output/trr_mechanism_3scenes_30000/) · [IGTF 联合与固定几何](PhysGain_feature/output/IGTF_spatial_thermal_texture_3scenes_30000/matched_seed_fixed_geometry_20261027/) · [SGOR](PhysGain_feature/output/base_trr_sgor/) · [随机种子](PhysGain_feature/output/module_seed_validation_3scenes_30000/) |
-
-`src/` 按原实验的训练版本整理，保留对应模型计算、损失、优化和评测流程。新包统一输出位置和源码校验，配置从原实验清单提取。历史目录里的 `PhysGain_feature/train.py` 用于早期单场景实验。历史队列、日志、配置和检查点中的旧绝对路径按原样保留，用于查阅。新训练请使用根目录入口，`--resume` 只用于新入口创建的同版本运行。历史机制实验、旧权重和特殊分支保留在归档中，未批量改写为新运行格式。
 
