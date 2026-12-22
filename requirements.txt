@@ -1,0 +1,11 @@
+# Python 3.10. Install the CUDA wheels for torch and torchvision first (README).
+numpy==2.1.2
+Pillow==11.3.0
+opencv-python==4.13.0.92
+plyfile==1.1.3
+imageio==2.37.3
+scipy==1.15.3
+tqdm==4.67.1
+setuptools==80.9.0
+wheel
+
